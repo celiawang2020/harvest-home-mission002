@@ -127,7 +127,7 @@ function move(e){
  let v=sticks.get(e.pointerId);if(!v||g.mode!=='play')return
  let q=coords(e),dx=q.x-v.x,dy=q.y-v.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx)
  let r=Math.min(wide?51:30,d);v.cx=v.x+Math.cos(a)*r;v.cy=v.y+Math.sin(a)*r;v.dx=dx;v.dy=dy
- if(v.right){if(v.mouse)g.aim=Math.atan2(q.y-g.p.y,q.x-g.p.x);else if(d>6)g.aim=a}
+ if(v.right){if(v.mouse)v.cursor=q;else if(d>6)g.aim=a}
  else if(!wide||v.mouse)g.target={x:q.x,y:q.y-(e.pointerType==='touch'?47:0)}
 }
 canvas.onpointerdown=e=>{
@@ -141,6 +141,7 @@ canvas.onpointercancel=canvas.onpointerup=canvas.onlostpointercapture=e=>{
  let v=sticks.get(e.pointerId);if(!v)return;sticks.delete(e.pointerId);if(v.right)g.aim=null;else g.target=null
 }
 function inputs(){
+ for(const v of sticks.values())if(v.cursor)g.aim=Math.atan2(v.cursor.y-g.p.y,v.cursor.x-g.p.x)
  if(wide)for(let v of sticks.values())if(!v.right&&!v.mouse)g.target={x:g.p.x+v.dx*3,y:g.p.y+v.dy*3}
  if(keys.size)g.target={x:g.p.x+100*(keys.has('d')-keys.has('a')),y:g.p.y+100*(keys.has('s')-keys.has('w'))}
 }
@@ -152,12 +153,13 @@ addEventListener('resize',()=>{layout();if(!active&&modal.className==='home')hom
 function tick(now){
  let dt=Math.min(.08,Math.max(0,(now-stamp)/1000));stamp=now
  if(active&&g.mode==='play'){
- inputs();while(dt>0&&g.mode==='play'){let d=Math.min(dt,1/120);step(g,d);dt-=d}
+ while(dt>0&&g.mode==='play'){inputs();let d=Math.min(dt,1/120);step(g,d);dt-=d}
  draw(g,sticks);refresh()
  }
  requestAnimationFrame(tick)
 }
 home();requestAnimationFrame(tick)
+
 
 
 
